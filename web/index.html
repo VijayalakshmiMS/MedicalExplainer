@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MedExplain</title>
+  <meta name="description" content="Health questions answered from PubMed research, with every sentence checked against its source.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230e5247'/%3E%3Cpath d='M8 22V10l8 8 8-8v12' fill='none' stroke='%23fff' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="bar">
+    <a class="brand" href="#ask">MedExplain</a>
+    <nav aria-label="Main">
+      <a href="#ask" data-nav="ask">Ask</a>
+      <a href="#how" data-nav="how">How it works</a>
+    </nav>
+    <button class="quiet" id="reset" type="button" hidden>New conversation</button>
+  </header>
+
+  <main id="main">
+    <section id="view-ask">
+      <div class="intro" id="intro">
+        <h1>Ask a health question. See the research behind every sentence.</h1>
+        <p>MedExplain reads published studies on PubMed, explains what they found, and checks each
+          sentence against its source before showing it to you.</p>
+      </div>
+
+      <div id="turns"></div>
+
+      <form class="composer" id="composer">
+        <label class="sr" for="question">Your health question</label>
+        <textarea id="question" rows="1" maxlength="500" placeholder="What would you like to understand?" required></textarea>
+        <div class="composer-row">
+          <fieldset class="levels">
+            <legend class="sr">Reading level</legend>
+            <label><input type="radio" name="level" value="plain" checked><span>Plain language</span></label>
+            <label><input type="radio" name="level" value="clinical"><span>Clinical</span></label>
+          </fieldset>
+          <button class="primary" id="send" type="submit">Ask</button>
+        </div>
+      </form>
+
+      <div class="examples" id="examples">
+        <h2>Try one of these</h2>
+        <ul>
+          <li><button type="button">Does metformin cause vitamin B12 deficiency?</button></li>
+          <li><button type="button">How well do statins prevent a first heart attack?</button></li>
+          <li><button type="button">Is intermittent fasting effective for type 2 diabetes?</button></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="view-how" hidden>
+      <div class="intro">
+        <h1>How a question becomes an answer you can check</h1>
+        <p>Every question takes the same path. It can loop back when the evidence is thin, and it can
+          stop early when an answer would not be safe or honest.</p>
+      </div>
+
+      <div class="diagram" tabindex="0" role="region" aria-label="Workflow diagram, scrolls sideways on small screens">
+        <svg viewBox="0 0 1000 262" role="img" aria-labelledby="flow-title">
+          <title id="flow-title">Workflow: safety check, understand, search PubMed, rank, write, fact-check, answer. Rank can loop back to search. Fact-check can loop back to write. Safety check can exit to urgent help. Understand, rank and fact-check can exit to saying that there is no reliable answer.</title>
+          <defs>
+            <marker id="tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 8 4 0 8z"/></marker>
+          </defs>
+          <g class="wire">
+            <path d="M126 112H148"/><path d="M268 112H290"/><path d="M410 112H432"/><path d="M552 112H574"/><path d="M694 112H716"/><path d="M836 112H858"/>
+            <path class="loop" d="M492 86V52H350V84"/>
+            <path class="loop" d="M776 86V52H634V84"/>
+            <path class="exit" d="M66 138V204"/>
+            <path class="exit" d="M208 138V226H288"/><path class="exit" d="M492 138V204"/><path class="exit" d="M776 138V226H696"/>
+          </g>
+          <g class="box">
+            <rect x="6" y="86" width="120" height="52" rx="8"/><text x="66" y="117">Safety check</text>
+            <rect x="148" y="86" width="120" height="52" rx="8"/><text x="208" y="117">Understand</text>
+            <rect x="290" y="86" width="120" height="52" rx="8"/><text x="350" y="117">Search</text>
+            <rect x="432" y="86" width="120" height="52" rx="8"/><text x="492" y="117">Rank</text>
+            <rect x="574" y="86" width="120" height="52" rx="8"/><text x="634" y="117">Write</text>
+            <rect x="716" y="86" width="120" height="52" rx="8"/><text x="776" y="117">Fact-check</text>
+          </g>
+          <g class="box end"><rect x="858" y="86" width="136" height="52" rx="8"/><text x="926" y="117">Answer</text></g>
+          <g class="box stop">
+            <rect x="6" y="206" width="120" height="40" rx="8"/><text x="66" y="231">Urgent help</text>
+            <rect x="290" y="206" width="404" height="40" rx="8"/><text x="492" y="231">Says it has no reliable answer</text>
+          </g>
+          <g class="note"><text x="421" y="42">too few good papers</text><text x="705" y="42">too many claims failed</text></g>
+        </svg>
+      </div>
+
+      <ol class="steps">
+        <li><h2>Safety check</h2><div>
+          <p>Fixed rules look for emergencies, such as someone with chest pain right now. If one is found, the app shows emergency advice and stops.</p>
+          <p class="why">Rules run instantly and behave the same way every time. This is not a decision to leave to a language model.</p></div></li>
+        <li><h2>Understand</h2><div>
+          <p>The language model turns your wording into PubMed search terms, and works out what a follow-up like &ldquo;What about in children?&rdquo; refers to.</p>
+          <p class="why">PubMed is a search engine for specialists. Everyday questions typed in as they are often miss the best papers.</p></div></li>
+        <li><h2>Search</h2><div>
+          <p>Two PubMed searches run: one for guidelines and systematic reviews, one for every kind of study. Retracted papers are removed. For &ldquo;What is&hellip;&rdquo; questions, definitions come from MedlinePlus, written for patients, and MeSH, written for professionals.</p>
+          <p class="why">A review that combines many trials says more than any single study, so reviews always get a place.</p></div></li>
+        <li><h2>Rank</h2><div>
+          <p>Abstracts are split into passages. A fast search by meaning and by exact words makes a shortlist. MedCPT, a Hugging Face model trained on PubMed, then scores each passage against your question. Weak matches are dropped.</p>
+          <p class="why">If fewer than two papers are relevant, the workflow goes back and searches with wider terms.</p></div></li>
+        <li><h2>Write</h2><div>
+          <p>The language model writes a few single-claim sentences using only those passages, with a source number on each.</p>
+          <p class="why">One claim per sentence is what makes the next step possible. With no language model, the app quotes the papers instead.</p></div></li>
+        <li><h2>Fact-check</h2><div>
+          <p>A separate Hugging Face model compares each sentence with the paper it cites. Any figure that does not appear in the source fails automatically. The language model then re-reads the evidence to catch sentences that go further than it does.</p>
+          <p class="why">The second look cannot simply wave a sentence through: it must quote a line that really exists in the source. Failed sentences are withheld, and if fewer than two pass, the draft is rewritten once.</p></div></li>
+        <li><h2>Answer</h2><div>
+          <p>You see the sentences that passed, the exact line that supports each one, and a rating of the evidence with its reasons.</p>
+          <p class="why">The rating counts papers, study types and passed checks. It is a reading aid, not a formal clinical grade.</p></div></li>
+      </ol>
+
+      <div class="limits">
+        <h2>What it cannot do</h2>
+        <ul>
+          <li>It reads abstracts, not full papers, so details and limitations can be missed.</li>
+          <li>The fact-check is a model too. It can pass a wrong sentence or withhold a right one.</li>
+          <li>It does not know you. It cannot diagnose, and it does not replace a doctor or pharmacist.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>General information from published research, not medical advice. <span id="engine"></span></footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
